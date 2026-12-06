@@ -13,7 +13,14 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "postinstall": "node scripts/patch-html-minifier-redos.js"
+  },
+  "overrides": {
+    "html-minifier": "npm:html-minifier-terser@7.2.0",
+    "terser@4.3.8": {
+      "source-map-support": "0.5.13"
+    }
   },
   "eslintConfig": {
     "extends": "react-app"
