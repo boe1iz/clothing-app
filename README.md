@@ -1,68 +1,68 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# clothing-app
 
-## Available Scripts
+A small React app that lists clothing categories (hats, jackets, sneakers, womens, mens) and links each one to a shop route. `/` renders the directory. `/shop/...` renders a page whose heading comes from the path.
 
-In the project directory, you can run:
+It was started with Create React App. The current stack is:
 
-### `npm start`
+- React `^16.10.2` and React DOM `^16.10.2`
+- React Router `^5.1.2` (`react-router-dom`)
+- `react-scripts` `3.2.0` (webpack `4.41.0`)
+- Dart Sass via the `sass` package (`^1.77.8`, resolved to `1.109.0` in the lockfile)
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Styles for the directory, menu items, and homepage are SCSS files.
 
-The page will reload if you make edits.<br>
-You will also see any lint errors in the console.
+## Prerequisites
 
-### `npm test`
+This repository does not set an `engines` field. The commands below were run on Node.js `22.24.0` and npm `10.9.9`. Other Node versions were not tested here. `react-scripts@3.2.0` declares `node >= 8.10` in its own package.
 
-Launches the test runner in the interactive watch mode.<br>
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+On Node 22, set this before `npm start` or `npm run build`:
 
-### `npm run build`
+```sh
+export NODE_OPTIONS=--openssl-legacy-provider
+```
 
-Builds the app for production to the `build` folder.<br>
-It correctly bundles React in production mode and optimizes the build for the best performance.
+`react-scripts` 3 uses webpack 4.41.0, which sets `output.hashFunction` to `md4`. Node 22's OpenSSL rejects that hash unless the legacy provider is enabled. `npm run build` was confirmed with that variable set.
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+## Scripts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Install from the lockfile. This also runs `postinstall`:
 
-### `npm run eject`
+```sh
+npm ci
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Start the dev server (`react-scripts start`). It listens on port `3000` unless `PORT` is set:
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```sh
+NODE_OPTIONS=--openssl-legacy-provider npm start
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (Webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Run the test suite once. `npm test` (`react-scripts test`) starts a watcher unless `CI` is set or `--watchAll=false` is passed. The non-interactive command that passed here is:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+```sh
+CI=true npm test -- --watchAll=false
+```
 
-## Learn More
+That runs `src/App.test.js`, which checks that the app renders inside a router.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Production build (`react-scripts build`), writing output to `build/`:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```sh
+NODE_OPTIONS=--openssl-legacy-provider npm run build
+```
 
-### Code Splitting
+`package.json` also has `npm run eject` (`react-scripts eject`).
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
+## Sass
 
-### Analyzing the Bundle Size
+The stylesheet dependency is the `sass` package (Dart Sass), not `node-sass`. `react-scripts` 3.2.0 uses `sass-loader` 7.2.0, which loads `sass` when `node-sass` is not installed. The production build compiles the SCSS and prints a Dart Sass legacy-JS-API deprecation warning.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
+## html-minifier patch
 
-### Making a Progressive Web App
+`npm ci` and `npm install` run `node scripts/patch-html-minifier-redos.js`. `react-scripts` 3.2.0 pulls in `html-minifier` through `html-webpack-plugin`. An npm override replaces that package with `html-minifier-terser@7.2.0`, and the postinstall script patches the ReDoS described in GHSA-9wmg-23wv-h297. A successful install prints `patch-html-minifier-redos: protected 5 file(s)`. The script exits with an error if the patch does not apply.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
+## Known limitations
 
-### Advanced Configuration
+26 advisories were skipped because the patched releases are breaking major upgrades. Clearing those is pending an upgrade from `react-scripts` 3.2.0 to 5.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+This repository has no CI workflows. There is no `.github/workflows` directory.
